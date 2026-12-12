@@ -189,15 +189,23 @@ const settings = [
   if (toggle) {
     let lastY = window.scrollY;
     let ticking = false;
+    const narrow = window.matchMedia('(max-width: 36rem)');
     const update = () => {
       ticking = false;
       const y = window.scrollY;
       const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 48;
       const open = panel?.matches(':popover-open') ?? false;
-      if (open || y < 80 || atBottom || y < lastY - 6) toggle.classList.remove('tucked');
+      // On a phone it starts tucked (below): near the top it sat on the first screen's links
+      // and counts (Recipe Aha, 2026-12-11). It shows on the way back up and at the bottom.
+      const top = y < 80 && !narrow.matches;
+      if (open || top || atBottom || y < lastY - 6) toggle.classList.remove('tucked');
       else if (y > lastY + 6) toggle.classList.add('tucked');
       lastY = y;
     };
+    // A phone page starts with it tucked, unless the page is too short to scroll.
+    if (narrow.matches && window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 48) {
+      toggle.classList.add('tucked');
+    }
     window.addEventListener(
       'scroll',
       () => {
